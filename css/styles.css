@@ -350,6 +350,15 @@ tr:hover .row-actions { opacity: 1; }
 .split-head input { max-width: 200px; }
 .split-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .split-foot .spacer { flex: 1; }
+
+/* Sign-in / loading screen (cloud mode) */
+.gate { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #1e1b4b, #312e81 55%, #4c1d95); }
+.gate-card { background: var(--surface); color: var(--text); border-radius: 18px; padding: 32px 28px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+.gate-card h2 { margin: 0 0 6px; font-size: 20px; }
+.gate-card p { color: var(--text-2); margin: 0 0 16px; font-size: 14px; }
+.gate-card .gate-err { color: var(--bad, #dc2626); }
+.gate-spin { width: 28px; height: 28px; margin: 4px auto 0; border: 3px solid var(--border); border-top-color: #3b5bfd; border-radius: 50%; animation: gate-spin .8s linear infinite; }
+@keyframes gate-spin { to { transform: rotate(360deg); } }
 .inv-totals { margin-left: auto; width: 280px; font-size: 13px; }
 .inv-totals div { display: flex; justify-content: space-between; padding: 4px 0; }
 .inv-totals .grand { font-size: 16px; font-weight: 800; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; }

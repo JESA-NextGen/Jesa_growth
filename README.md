@@ -13,7 +13,8 @@ It's a static site with no build step. `vercel.json` holds the config.
 vercel login      # first time only
 vercel --prod     # deploy / update the live site
 ```
-Data is not shared between the local file and the Vercel link, or between devices. To move it, use Settings → Download backup, then Settings → Restore from file on the new link.
+## Cloud sync (Firebase, free)
+Follow **FIREBASE_SETUP.md** once. After that, data is saved in Firebase Firestore and shared with your team. People sign in with Google, and only the emails listed in `firestore.rules` get access. Until `js/firebase-config.js` is filled in, the app runs local-only (browser storage), as before.
 
 ## Modules
 | Page | What it does |
@@ -29,7 +30,8 @@ Data is not shared between the local file and the Vercel link, or between device
 | **Settings** | Company profile, GSTIN, bank/UPI details for invoices, invoice prefix, dark mode, backup and restore. |
 
 ## Your data
-- Data is saved in **this browser on this computer** (localStorage). It is not sent anywhere.
+- **With Firebase set up:** data is in the cloud, shared with your team, and the same on every device. Still download a backup now and then.
+- **Without Firebase (local-only):** data is saved in **this browser on this computer** (localStorage) and is not sent anywhere.
 - **Back up every week:** Settings → Download backup. Keep the `.json` file in Google Drive.
 - To move to another computer or browser: Settings → Restore from file.
 - If you clear your browser data, you lose the data unless you have a backup.
@@ -45,6 +47,10 @@ index.html        app shell
 css/styles.css    styling (light + dark theme)
 js/utils.js       date, money (₹ Lakh/Crore) and DOM helpers
 js/store.js       data model, localStorage, demo data
+js/cloud.js       Firebase sync + Google sign-in
+js/firebase-config.js  your Firebase project keys
+firestore.rules   who can access the data (paste into Firebase)
+vercel.json       Vercel hosting config
 js/charts.js      SVG charts (no external libraries)
 js/app.js         pages, forms, calculations, reports
 ```

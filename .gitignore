@@ -1,0 +1,8 @@
+# Business data — never commit backups or exports
+jesa-*.json
+*.csv
+
+# Local tools
+.vercel
+.vscode
+node_modules

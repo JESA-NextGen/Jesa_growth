@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Paste this whole file into: Firebase console → Firestore Database → Rules → Publish.
+// Only the Google accounts listed in allowed() can read or change the data.
+// To give someone access, add their Gmail (lowercase) to the list and publish again.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'paste_your_gmail@gmail.com'
+          // , 'teammate@gmail.com'
+        ];
+    }
+
+    match /workspaces/{ws} {
+      allow read, write: if allowed();
+      match /{col}/{id} {
+        allow read, write: if allowed();
+      }
+    }
+
+    // Everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

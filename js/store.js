@@ -60,29 +60,35 @@ const INVOICE_STATUS = ['Draft', 'Sent', 'Paid', 'Cancelled'];
 const Store = {
   data: null,
 
+  // Fill in any missing fields from the defaults (old saves, backup files)
+  normalize(parsed) {
+    const base = DEFAULT_DATA();
+    return {
+      ...base, ...parsed,
+      settings: { ...base.settings, ...(parsed.settings || {}) },
+      goals: { ...base.goals, ...(parsed.goals || {}) },
+      meta: { ...base.meta, ...(parsed.meta || {}) },
+    };
+  },
+
   load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        const base = DEFAULT_DATA();
-        this.data = {
-          ...base, ...parsed,
-          settings: { ...base.settings, ...(parsed.settings || {}) },
-          goals: { ...base.goals, ...(parsed.goals || {}) },
-        };
-      } else {
-        this.data = DEFAULT_DATA();
-      }
+      this.data = raw ? this.normalize(JSON.parse(raw)) : DEFAULT_DATA();
     } catch (e) {
       console.error('Failed to load data', e);
       this.data = DEFAULT_DATA();
     }
+    const theme = localStorage.getItem('jesa_theme');
+    if (theme) this.data.settings.theme = theme;
     return this.data;
   },
 
+  // Signed in → saves to the cloud (Firebase). Otherwise → this browser only (localStorage).
   save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+    localStorage.setItem('jesa_theme', this.data.settings.theme || 'light');
+    if (typeof Cloud !== 'undefined' && Cloud.live) Cloud.push();
+    else localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
   },
 
   uid(prefix = 'id') {
@@ -138,8 +144,10 @@ const Store = {
   importJSON(text) {
     const parsed = JSON.parse(text);
     if (!parsed || !Array.isArray(parsed.clients) || !Array.isArray(parsed.payments)) throw new Error('Not a valid JESA backup file');
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    this.load();
+    const theme = this.data.settings.theme;
+    this.data = this.normalize(parsed);
+    this.data.settings.theme = theme;
+    this.save();
   },
   reset() { this.data = DEFAULT_DATA(); this.save(); },
 

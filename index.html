@@ -33,6 +33,7 @@
       <div class="sidebar-foot">
         <div class="goal-mini" id="side-goal"></div>
         <div style="margin-top:10px;opacity:.8" id="backup-note"></div>
+        <div style="margin-top:10px" id="cloud-note"></div>
       </div>
     </aside>
 
@@ -55,9 +56,16 @@
 
   <div class="modal-back" id="modal"></div>
   <div class="toasts" id="toasts"></div>
+  <div class="gate hidden" id="gate"></div>
 
+  <!-- Firebase (cloud sync + Google sign-in). Without config the app runs local-only. -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/cloud.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -1,5 +1,7 @@
-# Never upload these: README is docs only; backups/exports contain business data
+# Never upload these: docs, the rules file (lists allowed emails), backups/exports (business data)
 README.md
+FIREBASE_SETUP.md
+firestore.rules
 .vscode
 jesa-*.json
 *.csv

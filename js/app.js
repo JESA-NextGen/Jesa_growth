@@ -1116,7 +1116,7 @@ Views.settings = () => {
     </div></div>
     <div>
       <div class="card settings-section mb"><div class="card-b" style="padding-top:18px">
-        <h3>Backup & restore</h3><p class="desc">Your data is stored in this browser only. Download a backup regularly (weekly recommended) and keep it in Google Drive.</p>
+        <h3>Backup & restore</h3><p class="desc">${Cloud.live ? 'Your data is saved in the cloud (Firebase) and shared with everyone who has access. Still download a backup now and then and keep it in Google Drive.' : 'Your data is stored in this browser only. Download a backup regularly (weekly recommended) and keep it in Google Drive.'}</p>
         <div class="btn-row"><button class="btn primary" data-act="backup">${icon('download', 16)} Download backup</button>
         <label class="btn" style="margin:0;color:var(--text)">Restore from file<input type="file" id="restore" accept=".json" hidden></label></div>
         <p class="small muted" style="margin:14px 0 0">${d.clients.length} clients · ${d.projects.length} projects · ${d.payments.length} payments · ${d.invoices.length} invoices · ${d.expenses.length} expenses</p>
@@ -1219,7 +1219,10 @@ const Actions = {
   'toggle-theme': () => { S.data.settings.theme = S.data.settings.theme === 'dark' ? 'light' : 'dark'; S.save(); App.applyTheme(); App.render(); },
   'backup': () => { downloadFile(`jesa-nextgen-backup-${today()}.json`, S.exportJSON(), 'application/json'); S.data.meta.lastBackup = today(); S.save(); toast('Backup downloaded'); },
   'load-sample': () => Modal.confirm('Load demo data?', 'This <b>replaces</b> your current clients, projects, payments, invoices and expenses with sample data. Download a backup first if you have real data.', 'Load demo', () => { S.loadSample(); toast('Demo data loaded'); location.hash = '#dashboard'; App.render(); }),
-  'reset': () => Modal.confirm('Delete ALL data?', 'All clients, projects, payments, invoices, expenses, goals and settings will be permanently erased from this browser.', 'Erase everything', () => { S.reset(); App.applyTheme(); toast('All data deleted'); location.hash = '#dashboard'; App.render(); }),
+  'sign-out': () => Cloud.signOut(),
+  'reset': () => Modal.confirm('Delete ALL data?', Cloud.live
+    ? 'All clients, projects, payments, invoices, expenses, goals and settings will be permanently erased <b>from the cloud, for everyone on your team</b>. Download a backup first.'
+    : 'All clients, projects, payments, invoices, expenses, goals and settings will be permanently erased from this browser.', 'Erase everything', () => { S.reset(); App.applyTheme(); toast('All data deleted'); location.hash = '#dashboard'; App.render(); }),
   'export-clients': () => Exports.clients(),
   'export-projects': () => Exports.projects(),
   'export-payments': () => Exports.payments(),
@@ -1293,7 +1296,7 @@ const PAGES = {
 
 const App = {
   init() {
-    S.load();
+    if (!Cloud.live) S.load(); // when signed in, Cloud has already filled S.data
     this.applyTheme();
     setupSearch();
     window.addEventListener('hashchange', () => this.render());
@@ -1324,10 +1327,11 @@ const App = {
     $('#brand-name').textContent = S.data.settings.companyName;
     const lb = S.data.meta.lastBackup;
     $('#backup-note').innerHTML = lb ? `Last backup: ${DateUtil.fmt(lb)}` : `<a href="#settings" style="color:#ffb86b">⚠ No backup yet</a>`;
+    Cloud.status();
     $('#content').innerHTML = Views[this.page](param);
     const v = Views[this.page];
     if (v.after) requestAnimationFrame(() => v.after(param));
   },
 };
 
-App.init();
+Cloud.start(() => App.init());
