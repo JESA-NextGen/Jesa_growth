@@ -1,0 +1,5 @@
+# Never upload these: README is docs only; backups/exports contain business data
+README.md
+.vscode
+jesa-*.json
+*.csv
